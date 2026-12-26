@@ -1,0 +1,15 @@
+:root {
+  --ground: #e3e6e1;
+  --ground-deep: #d2d7d1;
+  --face: #fbfcfa;
+  --ink: #15171c;
+  --ink-soft: #545a61;
+  --x: #f2441d;
+  --o: #2536d9;
+  --on-x: #15171c;
+  --on-o: #ffffff;
+
+  --font: 'Archivo Variable', 'Arial Black', system-ui, sans-serif;
+  --slide: 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  --pop: 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
