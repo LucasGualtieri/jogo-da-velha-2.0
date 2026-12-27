@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { createBotRival } from '../bot/botRival';
 import type { Level } from '../bot/search';
 import { MarkIcon } from '../components/MarkIcon';
+import { formatControl, type TimeControl } from '../match/clock';
 import type { MatchConfig, Seat } from '../match/rival';
 
 export type Mode = 'solo' | 'duo';
 
 interface Props {
   mode: Mode;
+  timeControl: TimeControl | null;
   onBack: () => void;
   onStart: (config: MatchConfig) => void;
 }
@@ -36,7 +38,7 @@ function Choice<T extends string | number>({ legend, name, options, value, onCha
   );
 }
 
-export function Setup({ mode, onBack, onStart }: Props) {
+export function Setup({ mode, timeControl, onBack, onStart }: Props) {
   const solo = mode === 'solo';
   const defaults = solo ? ['Você', 'Bot'] : ['Jogador 1', 'Jogador 2'];
   const [names, setNames] = useState(defaults);
@@ -54,6 +56,7 @@ export function Setup({ mode, onBack, onStart }: Props) {
       ],
       starter,
       createRival: solo ? () => createBotRival(level) : undefined,
+      timeControl: timeControl ?? undefined,
     });
   }
 
@@ -87,6 +90,7 @@ export function Setup({ mode, onBack, onStart }: Props) {
           onChange={setStarter}
         />
         <button type="submit" className="button">Jogar</button>
+        {timeControl && <p className="setup-clock">Com relógio de {formatControl(timeControl)}</p>}
       </form>
     </main>
   );

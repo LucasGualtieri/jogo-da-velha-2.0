@@ -6,7 +6,7 @@ export type Level = 'easy' | 'medium' | 'hard';
 
 const WIN = 1_000_000;
 const EASY_MISTAKE = 0.3;
-const HARD_TIME_MS = 1000;
+export const HARD_TIME_MS = 1000;
 const CELL_ORDER = [2, 1, 2, 1, 3, 1, 2, 1, 2];
 
 class OutOfTime extends Error {}
@@ -84,12 +84,12 @@ export function search(position: Position, { maxDepth, timeMs = Infinity }: Limi
   return { move: root[0].move, depth: reached };
 }
 
-export function chooseMove(position: Position, level: Level): Move {
+export function chooseMove(position: Position, level: Level, timeMs = HARD_TIME_MS): Move {
   if (level === 'easy' && Math.random() < EASY_MISTAKE) {
     const moves = legalMoves(position);
     return moves[Math.floor(Math.random() * moves.length)];
   }
   if (level === 'easy') return search(position, { maxDepth: 1 }).move;
   if (level === 'medium') return search(position, { maxDepth: 3 }).move;
-  return search(position, { maxDepth: 81, timeMs: HARD_TIME_MS }).move;
+  return search(position, { maxDepth: 81, timeMs }).move;
 }

@@ -1,10 +1,12 @@
 import type { Move } from '../game/types';
 import type { Rival } from '../match/rival';
-import type { Level } from './search';
+import { HARD_TIME_MS, type Level } from './search';
 import type { BotReply, BotRequest } from './worker';
 
 /** Abaixo disso a resposta parece instantânea e fica difícil de acompanhar. */
 const MIN_THINKING_MS = 650;
+/** Com pouco relógio, gasta no máximo esta fração do que resta. */
+const CLOCK_SHARE = 1 / 20;
 
 export function createBotRival(level: Level): Rival {
   let worker: Worker | undefined;
@@ -35,11 +37,12 @@ export function createBotRival(level: Level): Rival {
     });
 
   return {
-    async requestMove({ cells, boards, nextBoard, turn, outcome }) {
+    async requestMove({ cells, boards, nextBoard, turn, outcome }, _signal, timeLeft = Infinity) {
+      const budget = timeLeft * CLOCK_SHARE;
       const position = { cells, boards, nextBoard, turn, outcome };
       const [move] = await Promise.all([
-        ask({ id: ++lastId, position, level }),
-        new Promise((resolve) => setTimeout(resolve, MIN_THINKING_MS)),
+        ask({ id: ++lastId, position, level, timeMs: Math.min(HARD_TIME_MS, budget) }),
+        new Promise((resolve) => setTimeout(resolve, Math.min(MIN_THINKING_MS, budget))),
       ]);
       return move;
     },

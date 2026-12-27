@@ -47,6 +47,7 @@ button:disabled { cursor: default; }
 .button:active { transform: scale(0.98); }
 .button-X { background: var(--x); color: var(--on-x); }
 .button-O { background: var(--o); color: var(--on-o); }
+.button-clock { display: flex; justify-content: space-between; gap: 12px; background: var(--ground-deep); color: var(--ink); }
 .link {
   min-height: 44px;
   padding: 0;
@@ -62,8 +63,8 @@ button:disabled { cursor: default; }
 }
 
 /* Menu */
-.menu { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 28px; overflow: hidden; }
-.poster { position: relative; min-height: 180px; container-type: size; }
+.menu { display: grid; grid-template-rows: minmax(130px, 1fr) auto; gap: 28px; overflow: hidden; }
+.poster { position: relative; container-type: size; }
 .poster > * { position: absolute; }
 .poster-o { width: 105cqmin; height: 105cqmin; right: -22cqmin; top: -18cqmin; }
 .poster-x { width: 62cqmin; height: 62cqmin; left: -4cqmin; bottom: 0; }
@@ -128,10 +129,28 @@ button:disabled { cursor: default; }
 .panel > .mark { width: 34px; height: 34px; flex: none; transition: stroke var(--slide); }
 .panel-text { min-width: 0; }
 .panel h2 { font-size: 1.35rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.panel p { font-size: 0.95rem; line-height: 1.25; }
+.panel p { font-size: 0.95rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-X.is-active { background: var(--x); color: var(--on-x); }
 .panel-O.is-active { background: var(--o); color: var(--on-o); }
 .panel.is-active > .mark { stroke: currentColor; }
+
+/* Relógio */
+.clock {
+  margin-left: auto; padding: 4px 8px; flex: none;
+  font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.clock.is-low { background: var(--ink); color: #fff; }
+.clock-dialog .dialog-body { gap: 16px; }
+.clock-dialog .choice { display: grid; gap: 4px; }
+.clock-dialog .choice > div { align-items: center; }
+.clock-dialog .choice > [role='group'] { grid-auto-flow: row; grid-template-columns: 84px repeat(3, minmax(0, 1fr)); }
+.clock-dialog .choice label span { padding: 11px 4px; font-variant-numeric: tabular-nums; }
+.sliders { display: grid; gap: 10px; }
+.sliders.is-off { opacity: 0.55; }
+.slider > span { display: flex; justify-content: space-between; }
+.slider input { display: block; width: 100%; height: 36px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.setup-clock { margin-top: -16px; }
 
 .big {
   --turn: var(--x);
@@ -240,7 +259,14 @@ button:disabled { cursor: default; }
   .panel > .mark { width: clamp(40px, 6vw, 84px); height: clamp(40px, 6vw, 84px); }
   .panel-text { width: 100%; }
   .panel h2 { font-size: clamp(1.1rem, 1.9vw, 1.7rem); }
-  .panel p { min-height: 2.5em; }
+  .panel p { min-height: 2.5em; white-space: normal; }
+  .clock { margin-left: -8px; order: -1; font-size: clamp(1.45rem, 2.7vw, 2.5rem); }
+}
+
+@media (max-height: 430px) {
+  .menu { gap: 16px; }
+  .menu-content { gap: 14px; }
+  .menu .button { min-height: 48px; padding-block: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

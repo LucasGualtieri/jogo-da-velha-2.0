@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BigBoard } from '../components/BigBoard';
+import { ClockFace } from '../components/ClockFace';
 import { Dialog } from '../components/Dialog';
 import { HowToPlay } from '../components/HowToPlay';
 import { PlayerPanel } from '../components/PlayerPanel';
@@ -17,7 +18,7 @@ interface Props {
 const RESULT_DELAY_MS = 1100;
 
 export function Match({ config, onRematch, onMenu }: Props) {
-  const { state, isLocalTurn, failed, retry, play } = useMatch(config);
+  const { state, clock, timedOut, isLocalTurn, failed, retry, play } = useMatch(config);
   const [open, setOpen] = useState<'help' | 'exit' | 'result' | null>(null);
   const { outcome } = state;
 
@@ -30,11 +31,12 @@ export function Match({ config, onRematch, onMenu }: Props) {
   const hint = !isLocalTurn
     ? 'Pensando…'
     : state.nextBoard === null
-      ? 'Escolha qualquer quadradão aceso'
-      : 'Jogue no quadradão aceso';
+      ? 'Escolha livre'
+      : 'Jogue no destaque';
   const winnerName = outcome && outcome !== 'draw' ? config.players[seatOf(config, outcome)].name : null;
+  const timedOutName = timedOut && config.players[seatOf(config, timedOut)].name;
   const currentName = config.players[seatOf(config, state.turn)].name;
-  const status = outcome ? (winnerName ? `${winnerName} venceu` : 'Deu velha') : `Vez de ${currentName}. ${hint}`;
+  const status = outcome ? `${winnerName ? `${winnerName} venceu` : 'Deu velha'}${timedOutName ? `. O tempo de ${timedOutName} acabou` : ''}` : `Vez de ${currentName}. ${hint}`;
 
   const panel = (seat: Seat) => (
     <PlayerPanel
@@ -43,6 +45,7 @@ export function Match({ config, onRematch, onMenu }: Props) {
       mark={markOf(config, seat)}
       active={!outcome && state.turn === markOf(config, seat)}
       hint={hint}
+      clock={clock && <ClockFace clock={clock} mark={markOf(config, seat)} turn={state.turn} name={config.players[seat].name} />}
     />
   );
 
@@ -68,13 +71,13 @@ export function Match({ config, onRematch, onMenu }: Props) {
       {open === 'exit' && (
         <Dialog label="Sair da partida" onClose={close}>
           <h2>Sair da partida?</h2>
-          <p>O jogo atual será perdido.</p>
+          <p>O jogo atual será perdido.{clock?.since ? ' O relógio continua correndo.' : ''}</p>
           <button type="button" className="button" onClick={close}>Continuar jogando</button>
           <button type="button" className="link" onClick={onMenu}>Sair</button>
         </Dialog>
       )}
       {open === 'result' && outcome && (
-        <ResultDialog outcome={outcome} winnerName={winnerName} onRematch={onRematch} onMenu={onMenu} onClose={close} />
+        <ResultDialog outcome={outcome} winnerName={winnerName} timedOutName={timedOutName} onRematch={onRematch} onMenu={onMenu} onClose={close} />
       )}
       {failed && (
         <Dialog label="Erro do adversário" onClose={retry}>

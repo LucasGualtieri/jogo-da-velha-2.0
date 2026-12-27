@@ -12,7 +12,7 @@ npm run build    # gera dist/
 ## Organização
 
 - `src/game`: regras puras, sem React.
-- `src/match`: conduz a partida. `rival.ts` define a interface de quem joga do outro lado.
+- `src/match`: conduz a partida e o relógio (padrão do xadrez, minutos + incremento). `rival.ts` define a interface de quem joga do outro lado.
 - `src/bot`: minimax com poda alfa-beta, em um Web Worker.
 - `src/screens` e `src/components`: interface.
 

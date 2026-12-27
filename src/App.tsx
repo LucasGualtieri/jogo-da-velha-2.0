@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { TimeControl } from './match/clock';
 import type { MatchConfig } from './match/rival';
 import { Match } from './screens/Match';
 import { Menu } from './screens/Menu';
@@ -11,13 +12,23 @@ type Screen =
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+  const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
   const goToMenu = () => setScreen({ name: 'menu' });
 
-  if (screen.name === 'menu') return <Menu onChoose={(mode) => setScreen({ name: 'setup', mode })} />;
+  if (screen.name === 'menu') {
+    return (
+      <Menu
+        timeControl={timeControl}
+        onTimeControl={setTimeControl}
+        onChoose={(mode) => setScreen({ name: 'setup', mode })}
+      />
+    );
+  }
   if (screen.name === 'setup') {
     return (
       <Setup
         mode={screen.mode}
+        timeControl={timeControl}
         onBack={goToMenu}
         onStart={(config) => setScreen({ name: 'match', config, round: 0 })}
       />

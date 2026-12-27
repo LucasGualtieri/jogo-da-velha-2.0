@@ -5,6 +5,7 @@ export interface BotRequest {
   id: number;
   position: Position;
   level: Level;
+  timeMs: number;
 }
 
 export interface BotReply {
@@ -13,6 +14,6 @@ export interface BotReply {
 }
 
 self.onmessage = ({ data }: MessageEvent<BotRequest>) => {
-  const reply: BotReply = { id: data.id, move: chooseMove(data.position, data.level) };
+  const reply: BotReply = { id: data.id, move: chooseMove(data.position, data.level, data.timeMs) };
   self.postMessage(reply);
 };
