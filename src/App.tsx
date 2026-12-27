@@ -12,12 +12,15 @@ type Screen =
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
-  const [timeControl, setTimeControl] = useState<TimeControl | null>(null);
+  const [timeControl, setTimeControl] = useState<TimeControl>({ minutes: 5, increment: 3 });
+  const [clockOn, setClockOn] = useState(false);
   const goToMenu = () => setScreen({ name: 'menu' });
 
   if (screen.name === 'menu') {
     return (
       <Menu
+        clockOn={clockOn}
+        onClockOn={setClockOn}
         timeControl={timeControl}
         onTimeControl={setTimeControl}
         onChoose={(mode) => setScreen({ name: 'setup', mode })}
@@ -28,7 +31,7 @@ export function App() {
     return (
       <Setup
         mode={screen.mode}
-        timeControl={timeControl}
+        timeControl={clockOn ? timeControl : null}
         onBack={goToMenu}
         onStart={(config) => setScreen({ name: 'match', config, round: 0 })}
       />

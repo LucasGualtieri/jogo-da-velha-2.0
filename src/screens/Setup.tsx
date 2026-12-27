@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { createBotRival } from '../bot/botRival';
 import type { Level } from '../bot/search';
+import { Choice } from '../components/Choice';
 import { MarkIcon } from '../components/MarkIcon';
 import { formatControl, type TimeControl } from '../match/clock';
 import type { MatchConfig, Seat } from '../match/rival';
@@ -15,28 +16,6 @@ interface Props {
 }
 
 const LEVELS: [Level, string][] = [['easy', 'Fácil'], ['medium', 'Médio'], ['hard', 'Difícil']];
-
-function Choice<T extends string | number>({ legend, name, options, value, onChange }: {
-  legend: string;
-  name: string;
-  options: readonly (readonly [T, string])[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="choice">
-      <legend>{legend}</legend>
-      <div>
-        {options.map(([option, label]) => (
-          <label key={option}>
-            <input type="radio" name={name} checked={value === option} onChange={() => onChange(option)} />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 export function Setup({ mode, timeControl, onBack, onStart }: Props) {
   const solo = mode === 'solo';

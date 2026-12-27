@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { formatControl, PRESETS, type TimeControl } from '../match/clock';
 import { Dialog } from './Dialog';
 
 interface Props {
-  value: TimeControl | null;
-  onChange: (value: TimeControl | null) => void;
+  value: TimeControl;
+  onChange: (value: TimeControl) => void;
   onClose: () => void;
 }
 
@@ -35,13 +34,6 @@ function Slider({ label, unit, steps, value, onChange }: {
 }
 
 export function ClockDialog({ value, onChange, onClose }: Props) {
-  // Os ajustes continuam à mão mesmo com o relógio desligado.
-  const [draft, setDraft] = useState<TimeControl>(value ?? { minutes: 5, increment: 3 });
-  const choose = (control: TimeControl) => {
-    setDraft(control);
-    onChange(control);
-  };
-
   const option = (label: string, checked: boolean, onSelect: () => void) => (
     <label key={label}>
       <input type="radio" name="clock" checked={checked} onChange={onSelect} />
@@ -50,26 +42,25 @@ export function ClockDialog({ value, onChange, onClose }: Props) {
   );
 
   return (
-    <Dialog className="clock-dialog" label="Relógio" onClose={onClose}>
-      <h2>Relógio</h2>
+    <Dialog className="clock-dialog" label="Ajustar tempo" onClose={onClose}>
+      <h2>Ajustar tempo</h2>
       <div className="choice">
-        <div>{option('Sem relógio', value === null, () => onChange(null))}</div>
         {PRESETS.map(({ name, controls }) => (
           <div key={name} role="group" aria-label={name}>
             <b>{name}</b>
             {controls.map((control) =>
               option(
                 formatControl(control),
-                value?.minutes === control.minutes && value.increment === control.increment,
-                () => choose(control),
+                value.minutes === control.minutes && value.increment === control.increment,
+                () => onChange(control),
               ),
             )}
           </div>
         ))}
       </div>
-      <div className={`sliders ${value ? '' : 'is-off'}`}>
-        <Slider label="Tempo de cada um" unit="min" steps={MINUTES} value={draft.minutes} onChange={(minutes) => choose({ ...draft, minutes })} />
-        <Slider label="Acréscimo por jogada" unit="s" steps={INCREMENTS} value={draft.increment} onChange={(increment) => choose({ ...draft, increment })} />
+      <div className="sliders">
+        <Slider label="Tempo de cada um" unit="min" steps={MINUTES} value={value.minutes} onChange={(minutes) => onChange({ ...value, minutes })} />
+        <Slider label="Acréscimo por jogada" unit="s" steps={INCREMENTS} value={value.increment} onChange={(increment) => onChange({ ...value, increment })} />
       </div>
       <button type="button" className="button" onClick={onClose}>Pronto</button>
     </Dialog>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Choice } from '../components/Choice';
 import { ClockDialog } from '../components/ClockDialog';
 import { HowToPlay } from '../components/HowToPlay';
 import { MarkIcon } from '../components/MarkIcon';
@@ -8,12 +9,14 @@ import type { Mode } from './Setup';
 const SAMPLE = ['X', null, 'O', null, 'X', null, 'O', null, 'X'] as const;
 
 interface Props {
-  timeControl: TimeControl | null;
-  onTimeControl: (value: TimeControl | null) => void;
+  clockOn: boolean;
+  onClockOn: (on: boolean) => void;
+  timeControl: TimeControl;
+  onTimeControl: (value: TimeControl) => void;
   onChoose: (mode: Mode) => void;
 }
 
-export function Menu({ timeControl, onTimeControl, onChoose }: Props) {
+export function Menu({ clockOn, onClockOn, timeControl, onTimeControl, onChoose }: Props) {
   const [open, setOpen] = useState<'help' | 'clock' | null>(null);
   return (
     <main className="menu">
@@ -31,10 +34,21 @@ export function Menu({ timeControl, onTimeControl, onChoose }: Props) {
         <nav className="menu-actions">
           <button type="button" className="button button-X" onClick={() => onChoose('solo')}>Contra o bot</button>
           <button type="button" className="button button-O" onClick={() => onChoose('duo')}>Dois jogadores</button>
-          <button type="button" className="button button-clock" onClick={() => setOpen('clock')}>
-            Relógio <span>{timeControl ? formatControl(timeControl) : 'Sem relógio'}</span>
-          </button>
-          <button type="button" className="link" onClick={() => setOpen('help')}>Como jogar</button>
+          <Choice
+            legend="Relógio"
+            name="clock-on"
+            options={[['off', 'Sem relógio'], ['on', 'Com relógio']] as const}
+            value={clockOn ? 'on' : 'off'}
+            onChange={(value) => onClockOn(value === 'on')}
+          />
+          <div className="row">
+            <button type="button" className="link" onClick={() => setOpen('help')}>Como jogar</button>
+            {clockOn && (
+              <button type="button" className="link" onClick={() => setOpen('clock')}>
+                Ajustar tempo: {formatControl(timeControl)}
+              </button>
+            )}
+          </div>
         </nav>
       </div>
       {open === 'help' && <HowToPlay onClose={() => setOpen(null)} />}
